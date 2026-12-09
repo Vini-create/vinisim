@@ -814,7 +814,7 @@ else {
   const TH = 20, HIT = 24;
   const ranges = () => [...document.querySelectorAll('input[type=range]')].filter(r => !r.disabled && r.offsetParent);
   const thumbX = (r, b) => { const mn = +r.min, mx = +r.max; const f = mx > mn ? (+r.value - mn) / (mx - mn) : 0; return b.left + TH / 2 + f * (b.width - TH); };
-  const hit = (x, y) => { for (const r of ranges()) { const b = r.getBoundingClientRect(); if (Math.abs(y - (b.top + b.height / 2)) <= HIT && Math.abs(x - thumbX(r, b)) <= HIT) return r; } return null; };
+  const hit = (x, y) => { const top = document.elementFromPoint(x, y); if (!top) return null; for (const r of ranges()) { if (!r.parentElement.contains(top)) continue; const b = r.getBoundingClientRect(); if (Math.abs(y - (b.top + b.height / 2)) <= HIT && Math.abs(x - thumbX(r, b)) <= HIT) return r; } return null; };
   let drag = null, off = 0, pid = null;
   const setFrom = x => { const r = drag, b = r.getBoundingClientRect(), mn = +r.min, mx = +r.max; const f = Math.max(0, Math.min(1, (x - off - b.left - TH / 2) / (b.width - TH || 1))); const old = r.value; r.value = mn + f * (mx - mn); if (r.value !== old) r.dispatchEvent(new Event('input', {bubbles: true})); };
   document.addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length === 1 && hit(t.clientX, t.clientY)) e.preventDefault(); }, {passive: false, capture: true});
