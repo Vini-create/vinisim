@@ -578,9 +578,10 @@ const ORDER = ['painel', 'montar', 'lucro', 'socios', 'ideias'];
 function moveLens(name, anim) {
   const b = $('dock').querySelector(`[data-go="${name}"]`), lens = $('lens');
   $$('#dock button').forEach(x => x.toggleAttribute('aria-current', x === b)); b.setAttribute('aria-current', 'page');
-  const x = b.offsetLeft + b.offsetWidth / 2 - lens.offsetWidth / 2;
-  if (!anim || RM) { G.set(lens, {x}); return; }
-  G.timeline().to(lens, {x, duration: .7, ease: 'elastic.out(1,.72)'}, 0)
+  const vert = matchMedia('(min-width:1100px)').matches;
+  const x = vert ? 0 : b.offsetLeft + b.offsetWidth / 2 - lens.offsetWidth / 2, y = vert ? b.offsetTop + b.offsetHeight / 2 - lens.offsetHeight / 2 : 0;
+  if (!anim || RM) { G.set(lens, {x, y}); return; }
+  G.timeline().to(lens, {x, y, duration: .7, ease: 'elastic.out(1,.72)'}, 0)
     .to(lens, {scaleX: 1.35, scaleY: .82, duration: .16, ease: 'power2.out'}, 0)
     .to(lens, {scaleX: 1, scaleY: 1, duration: .6, ease: 'elastic.out(1.2,.4)'}, .16);
   G.fromTo(b.querySelector('svg'), {y: 0}, {y: -4, duration: .18, yoyo: true, repeat: 1, ease: 'power2.out'});
